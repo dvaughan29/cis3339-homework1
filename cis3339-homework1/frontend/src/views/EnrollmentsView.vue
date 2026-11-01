@@ -21,8 +21,7 @@ const busy = computed(
 
 const selectedCourse = computed(() =>
   enrollmentsStore.courses.find(
-    (course) =>
-      String(course.courseId) === String(selectedCourseId.value),
+    (course) => String(course._id) === selectedCourseId.value,
   ),
 )
 
@@ -34,8 +33,7 @@ const roster = computed(() => {
       (enrollment) =>
         enrollment.student &&
         enrollment.course &&
-        String(enrollment.course.courseId) ===
-          String(selectedCourseId.value),
+        String(enrollment.course._id) === selectedCourseId.value,
     )
     .map((enrollment) => ({
       enrollmentId: enrollment._id,
@@ -76,8 +74,8 @@ async function submitEnrollment() {
     (enrollment) =>
       enrollment.student &&
       enrollment.course &&
-      String(enrollment.student.id) === studentId &&
-      String(enrollment.course.courseId) === courseId,
+      String(enrollment.student._id) === studentId &&
+      String(enrollment.course._id) === courseId,
   )
 
   if (duplicate) {
@@ -176,8 +174,8 @@ onMounted(loadData)
 
                 <option
                   v-for="student in enrollmentsStore.students"
-                  :key="student.id"
-                  :value="String(student.id)"
+                  :key="student._id"
+                  :value="String(student._id)"
                 >
                   {{ student.name }} — {{ student.id }}
                 </option>
@@ -197,8 +195,8 @@ onMounted(loadData)
 
                 <option
                   v-for="course in enrollmentsStore.courses"
-                  :key="course.courseId"
-                  :value="String(course.courseId)"
+                  :key="course._id"
+                  :value="String(course._id)"
                 >
                   {{ course.courseId }} — {{ course.courseName }}
                 </option>
@@ -239,8 +237,8 @@ onMounted(loadData)
 
               <option
                 v-for="course in enrollmentsStore.courses"
-                :key="course.courseId"
-                :value="String(course.courseId)"
+                :key="course._id"
+                :value="String(course._id)"
               >
                 {{ course.courseId }} — {{ course.courseName }}
               </option>
