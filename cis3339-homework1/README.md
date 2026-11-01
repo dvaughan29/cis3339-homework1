@@ -1,3 +1,87 @@
+# Campus Manager (MY OWN README)
+
+## Required Software
+
+- Node.js 22.18.0 or later within version 22, or Node.js 24.12.0 or later
+- npm
+- MongoDB Community Edition installed locally
+- A modern web browser
+
+## Environment Variables
+
+The application reads its configuration from `backend/.env`.
+The real `.env` file is included in the repository with a local MongoDB
+connection string and no passwords or cloud credentials.
+
+```dotenv
+MONGODB_URI=mongodb://127.0.0.1:27017/cis3339_homework1
+PORT=3000
+```
+
+- `MONGODB_URI`: connection string for the local MongoDB database.
+- `PORT`: Express server port, configured as `3000`.
+
+The application automatically initializes the required collections and
+indexes. No manual database creation, migration, seed, or import command
+is needed.
+
+## Install Dependencies
+
+Open a terminal in the repository root, which contains the `backend`
+and `frontend` folders.
+
+Run:
+
+```powershell
+cd backend
+npm install
+cd ../frontend
+npm install
+```
+
+## Start Local MongoDB Community Edition
+
+On Windows, when MongoDB Community Edition is installed as a service:
+
+1. Press `Windows + R`.
+2. Enter `services.msc` and press Enter.
+3. Find the MongoDB service.
+4. Right-click it and select Start if it is not already running.
+
+Keep MongoDB running while using the application.
+
+## Production Build
+
+From the `frontend` directory, run:
+
+```powershell
+npm run build
+```
+
+This generates the production frontend in `frontend/dist`.
+Rebuild after making frontend changes.
+
+## Start the Server
+
+After building the frontend, run:
+
+```powershell
+cd ../backend
+npm start
+```
+
+Express serves both the API and the built Vue application.
+The Vite development server is not required.
+
+## Open the Application
+
+With MongoDB and the Express server running, open:
+
+```text
+http://localhost:3000
+```
+
+
 # CIS 3339 Homework 1: Vue 3 and MongoDB Migration
 
 ## Assignment Overview
