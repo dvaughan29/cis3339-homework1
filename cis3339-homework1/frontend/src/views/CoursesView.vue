@@ -13,6 +13,7 @@ const form = reactive({
 const message = ref('')
 const messageType = ref('success')
 const deletingId = ref(null)
+const submitting = ref(false)
 
 function showMessage(text, type = 'success') {
   message.value = text
@@ -52,6 +53,8 @@ async function submitCourse() {
     return
   }
 
+  submitting.value = true
+
   try {
     await coursesStore.addCourse(course)
 
@@ -70,6 +73,8 @@ async function submitCourse() {
     }
   } catch (error) {
     showMessage(error.message, 'error')
+  } finally {
+    submitting.value = false
   }
 }
 
@@ -81,12 +86,12 @@ async function removeCourse(course) {
   if (!confirmed) return
 
   message.value = ''
-  deletingId.value = course.courseId
+  deletingId.value = course._id
 
   try {
-    await coursesStore.deleteCourse(course.courseId)
+    await coursesStore.deleteCourse(course._id)
 
-    showMessage('Course deleted successfully.')
+    showMessage('Course and associated enrollments deleted successfully.')
 
     try {
       await coursesStore.fetchCourses()
@@ -120,25 +125,35 @@ onMounted(loadCourses)
         <div class="form-grid">
           <div class="field">
             <label for="course-id">Course ID</label>
+
             <input
               id="course-id"
               v-model="form.id"
               type="text"
               placeholder="CIS 3339"
               required
-              :disabled="coursesStore.saving"
+              :disabled="
+                submitting ||
+                coursesStore.loading ||
+                deletingId !== null
+              "
             />
           </div>
 
           <div class="field">
             <label for="course-name">Course name</label>
+
             <input
               id="course-name"
               v-model="form.name"
               type="text"
               placeholder="Enterprise Applications Development"
               required
-              :disabled="coursesStore.saving"
+              :disabled="
+                submitting ||
+                coursesStore.loading ||
+                deletingId !== null
+              "
             />
           </div>
         </div>
@@ -147,12 +162,12 @@ onMounted(loadCourses)
           class="primary-button"
           type="submit"
           :disabled="
-            coursesStore.saving ||
+            submitting ||
             coursesStore.loading ||
             deletingId !== null
           "
         >
-          {{ coursesStore.saving ? 'Adding…' : 'Add Course' }}
+          {{ submitting ? 'Adding…' : 'Add Course' }}
         </button>
       </form>
     </section>
@@ -168,7 +183,7 @@ onMounted(loadCourses)
           type="button"
           :disabled="
             coursesStore.loading ||
-            coursesStore.saving ||
+            submitting ||
             deletingId !== null
           "
           @click="loadCourses"
@@ -177,7 +192,9 @@ onMounted(loadCourses)
         </button>
       </div>
 
-      <p v-if="coursesStore.loading" role="status">Loading courses…</p>
+      <p v-if="coursesStore.loading" role="status">
+        Loading courses…
+      </p>
 
       <template v-else>
         <p v-if="coursesStore.courses.length === 0">
@@ -201,22 +218,23 @@ onMounted(loadCourses)
             <tbody>
               <tr
                 v-for="course in coursesStore.courses"
-                :key="course.courseId"
+                :key="course._id"
               >
                 <td>{{ course.courseId }}</td>
                 <td>{{ course.courseName }}</td>
+
                 <td>
                   <button
                     class="danger-button"
                     type="button"
                     :aria-label="`Delete course ${course.courseId}`"
                     :disabled="
-                      deletingId !== null || coursesStore.saving
+                      deletingId !== null || submitting
                     "
                     @click="removeCourse(course)"
                   >
                     {{
-                      deletingId === course.courseId
+                      deletingId === course._id
                         ? 'Deleting…'
                         : 'Delete'
                     }}
@@ -249,6 +267,7 @@ onMounted(loadCourses)
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  min-width: 0;
 }
 
 label {
@@ -285,7 +304,8 @@ button {
   background: #b91c1c;
 }
 
-button:disabled {
+button:disabled,
+input:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
