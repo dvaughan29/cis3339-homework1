@@ -33,18 +33,18 @@ async function submitCourse() {
   message.value = ''
 
   const course = {
-    id: form.id.trim(),
-    name: form.name.trim(),
+    courseId: form.id.trim(),
+    courseName: form.name.trim(),
   }
 
-  if (!course.id || !course.name) {
+  if (!course.courseId || !course.courseName) {
     showMessage('Course ID and course name are required.', 'error')
     return
   }
 
   const duplicate = coursesStore.courses.some(
     (existing) =>
-      String(existing.id).toLowerCase() === course.id.toLowerCase(),
+      existing.courseId.toLowerCase() === course.courseId.toLowerCase(),
   )
 
   if (duplicate) {
@@ -75,16 +75,17 @@ async function submitCourse() {
 
 async function removeCourse(course) {
   const confirmed = window.confirm(
-    `Delete ${course.id} — ${course.name}? Any enrollments in this course must also be removed.`,
+    `Delete ${course.courseId} — ${course.courseName}? Any enrollments in this course will also be removed.`,
   )
 
   if (!confirmed) return
 
   message.value = ''
-  deletingId.value = course.id
+  deletingId.value = course.courseId
 
   try {
-    await coursesStore.deleteCourse(course.id)
+    await coursesStore.deleteCourse(course.courseId)
+
     showMessage('Course deleted successfully.')
 
     try {
@@ -188,6 +189,7 @@ onMounted(loadCourses)
             <caption class="visually-hidden">
               Saved courses and deletion controls
             </caption>
+
             <thead>
               <tr>
                 <th scope="col">Course ID</th>
@@ -199,21 +201,25 @@ onMounted(loadCourses)
             <tbody>
               <tr
                 v-for="course in coursesStore.courses"
-                :key="course.id"
+                :key="course.courseId"
               >
-                <td>{{ course.id }}</td>
-                <td>{{ course.name }}</td>
+                <td>{{ course.courseId }}</td>
+                <td>{{ course.courseName }}</td>
                 <td>
                   <button
                     class="danger-button"
                     type="button"
-                    :aria-label="`Delete course ${course.id}`"
+                    :aria-label="`Delete course ${course.courseId}`"
                     :disabled="
                       deletingId !== null || coursesStore.saving
                     "
                     @click="removeCourse(course)"
                   >
-                    {{ deletingId === course.id ? 'Deleting…' : 'Delete' }}
+                    {{
+                      deletingId === course.courseId
+                        ? 'Deleting…'
+                        : 'Delete'
+                    }}
                   </button>
                 </td>
               </tr>
